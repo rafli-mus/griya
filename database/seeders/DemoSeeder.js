@@ -1,0 +1,32 @@
+// Data demo: layanan, dokter, obat+batch, akun tiap peran, dua pasien, satu kunjungan selesai, artikel. Hanya jalan bila database kosong.
+const { q1, run, today, now } = require('../../app/Models/Database');
+const R = require('./reference');
+const { hash } = require('../../app/Algorithms/Security/AuthenticationAlgorithm');
+const { createPatient } = require('../../app/Algorithms/Patient/RegisterPatientAlgorithm');
+exports.seedIfEmpty = () => {
+  if (q1('SELECT COUNT(*) c FROM users').c) return false;
+  R.SV.forEach(s => run('INSERT INTO services(id,name,k,price,descr) VALUES(?,?,?,?,?)', s.id, s.n, s.k, s.t, s.d));
+  R.DR.forEach(d => run('INSERT INTO doctors(id,name,sv,days,slots) VALUES(?,?,?,?,?)', d.id, d.n, d.sv, JSON.stringify(d.days), JSON.stringify(d.j)));
+  R.PROC.forEach(p => run('INSERT INTO procs(code,name,price) VALUES(?,?,?)', ...p));
+  R.DRUG.forEach((d, i) => { const id = run('INSERT INTO drugs(code,name,unit,price) VALUES(?,?,?,?)', ...d).lastInsertRowid; run('INSERT INTO batches(drug,batch_no,expiry,qty) VALUES(?,?,?,?)', id, 'B' + id + 'A', today(40), 30); run('INSERT INTO batches(drug,batch_no,expiry,qty) VALUES(?,?,?,?)', id, 'B' + id + 'B', today(400), i == 5 ? 4 : 100) });
+  const U = (e, pw, r, n, doc) => run('INSERT INTO users(email,pw,role,name,doc) VALUES(?,?,?,?,?)', e, hash(pw), r, n, doc || null).lastInsertRowid;
+  U('superadmin@griyasehat.id', 'super123', 'superadmin', 'Pemilik Klinik'); U('admin@griyasehat.id', 'admin123', 'admin', 'Admin Klinik');
+  R.DR.forEach(d => U(`dokter${d.id}@griyasehat.id`, 'dokter123', 'dokter', d.n, d.id));
+  U('perawat@griyasehat.id', 'staff123', 'staff', 'Perawat Dewi'); U('pendaftaran@griyasehat.id', 'daftar123', 'pendaftaran', 'Petugas Pendaftaran'); U('farmasi@griyasehat.id', 'farmasi123', 'farmasi', 'Apoteker Rina'); U('kasir@griyasehat.id', 'kasir123', 'kasir', 'Kasir Yuni');
+  const bu = U('budi@example.com', 'pasien123', 'pasien', 'Budi Santoso'), su = U('siti@example.com', 'pasien123', 'pasien', 'Siti Aminah');
+  const bp = createPatient({ uid: bu, name: 'Budi Santoso', birth_date: '1990-05-12', sex: 'L', phone: '081234567890', allergies: 'Penisilin' }).id, sp = createPatient({ uid: su, name: 'Siti Aminah', birth_date: '1992-08-03', sex: 'P', phone: '081234567890' }).id;
+  const ia = (p, dt, jm, st, q) => run('INSERT INTO appts(pid,dr,sv,dt,jm,st,q,hp,created) VALUES(?,1,1,?,?,?,?,?,?)', p, dt, jm, st, q, '081234567890', now()).lastInsertRowid;
+  const a1 = ia(bp, today(-3), '08:00', 'COMPLETED', 'U-01'); ia(bp, today(2), '09:00', 'PENDING', 'U-01'); ia(sp, today(0), '08:30', 'CONFIRMED', 'U-01');
+  const v1 = run("INSERT INTO visits(appt,pid,dr,st,checkin,start,fin) VALUES(?,?,1,'COMPLETED',?,?,?)", a1, bp, now() - 3 * 864e5, now() - 3 * 864e5 + 6e5, now() - 3 * 864e5 + 12e5).lastInsertRowid;
+  run('INSERT INTO vitals(visit,sys,dia,pulse,temp,spo2,weight,height,at) VALUES(?,120,80,82,37.8,98,68,170,?)', v1, now());
+  run("INSERT INTO records(visit,s,o,a,p,dx_code,dx_name,locked,at) VALUES(?,'Batuk dan pilek 3 hari','Faring hiperemis ringan','ISPA akut','Istirahat, banyak minum, kontrol bila demam >3 hari','J06.9','ISPA akut',1,?)", v1, now());
+  const r1 = run("INSERT INTO rx(visit,dr,st,created) VALUES(?,1,'DISPENSED',?)", v1, now()).lastInsertRowid; run("INSERT INTO rx_items(rx,drug,dose,freq,days,qty,instr) VALUES(?,1,'500 mg','3x sehari',3,9,'Sesudah makan')", r1);
+  const i1 = run("INSERT INTO invoices(number,visit,pid,subtotal,total,paid,st,created) VALUES('INV-SEED-0001',?,?,88500,88500,88500,'PAID',?)", v1, bp, now()).lastInsertRowid;
+  run("INSERT INTO inv_items(inv,kind,descr,qty,price) VALUES(?,'layanan','Konsultasi Poli Umum',1,75000)", i1); run("INSERT INTO inv_items(inv,kind,descr,qty,price) VALUES(?,'obat','Paracetamol 500 mg',9,1500)", i1);
+  run("INSERT INTO payments(inv,method,amount,at,d) VALUES(?,'Tunai',88500,?,?)", i1, now(), today(-3));
+  const art = (t, b, ty) => run("INSERT INTO articles(title,body,type,st,author,at) VALUES(?,?,?,'terbit','Admin',?)", t, b, ty, now());
+  art('Pendaftaran online kini dibuka', 'Buat janji dari rumah dan datang sesuai nomor antrian Anda.', 'pengumuman');
+  art('Kapan perlu cek tekanan darah dan gula darah?', 'Dewasa sebaiknya memeriksa tekanan darah secara berkala, terutama bila ada riwayat keluarga hipertensi atau diabetes. Tanyakan jadwal yang sesuai kepada dokter.', 'artikel');
+  art('Imunisasi anak: jangan sampai terlewat', 'Imunisasi melindungi anak dari penyakit berbahaya. Bawa buku KIA saat kontrol agar jadwalnya dapat diperiksa dokter.', 'artikel');
+  return true;
+};

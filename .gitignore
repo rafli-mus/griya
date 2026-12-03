@@ -1,0 +1,6 @@
+storage/*.db*
+storage/backups/*
+storage/uploads/*
+node_modules
+.env*
+!.env.example

@@ -1,0 +1,8 @@
+// Data referensi dan data awal. Setelah database terisi, semua ini dikelola dari dashboard.
+module.exports = {
+ SV: [{id:1,n:'Poli Umum',k:'U',t:75000,d:'Pemeriksaan keluhan harian, surat sehat, dan kontrol penyakit kronis.'},{id:2,n:'Layanan Gigi',k:'G',t:120000,d:'Pemeriksaan, tambal, dan pembersihan karang gigi.'},{id:3,n:'Kesehatan Anak',k:'A',t:100000,d:'Tumbuh kembang, imunisasi, dan keluhan anak.'},{id:4,n:'Laboratorium',k:'L',t:60000,d:'Cek gula darah, kolesterol, asam urat, dan darah rutin.'}],
+ DR: [{id:1,n:'dr. Ratna Wulandari',sv:1,days:[1,2,3,4,5],j:['08:00','08:30','09:00','09:30','10:00']},{id:2,n:'drg. Bima Prakoso',sv:2,days:[1,2,3,4,5,6],j:['09:00','10:00','11:00','13:00']},{id:3,n:'dr. Sinta Maharani, Sp.A',sv:3,days:[2,3,4,5,6],j:['08:00','09:00','10:00','11:00']},{id:4,n:'Ns. Hendrik Probo S., S.Kep., MM(Kes)',sv:4,days:[0,1,2,3,4,5,6],j:['07:30','08:00','08:30','09:00']}],
+ ICD: [['J06.9','ISPA akut'],['R50.9','Demam'],['K29.7','Gastritis'],['I10','Hipertensi esensial'],['E11.9','Diabetes melitus tipe 2'],['K02.1','Karies dentin'],['K04.0','Pulpitis'],['A09','Diare dan gastroenteritis'],['L50.9','Urtikaria'],['Z00.1','Pemeriksaan tumbuh kembang anak'],['M54.5','Nyeri punggung bawah'],['R51','Sakit kepala']],
+ PROC: [['T01','Tambal gigi',200000],['T02','Cabut gigi',150000],['T03','Scaling',250000],['T04','Imunisasi',80000],['T05','Cek gula darah',35000],['T06','Cek kolesterol',60000]],
+ DRUG: [['PCT500','Paracetamol 500 mg','tablet',1500],['AMX500','Amoksisilin 500 mg','kapsul',3000],['CTZ10','Cetirizine 10 mg','tablet',2500],['ANT01','Antasida DOEN','tablet',1000],['VITC','Vitamin C 500 mg','tablet',1200],['ORS01','Oralit','sachet',3000]]
+};
