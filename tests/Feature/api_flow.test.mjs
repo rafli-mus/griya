@@ -78,8 +78,12 @@ const [s2]=await mk()('POST','/login',{email:'a2@griyasehat.id',pass:'admin2345'
 [s,j]=await SA('GET','/audit?page=1');ok('audit paginated',s==200&&j.rows.length>0&&j.pages>=1&&j.per==25,j.pages);let allEv=[];for(let pg=1;pg<=j.pages;pg++)allEv.push(...(await SA('GET','/audit?page='+pg))[1].rows.map(a=>a.ev));ok('audit has events',['record.opened','prescription.submitted','payment.received','breakglass.open','login.ok'].every(e=>allEv.includes(e)));
 ok('admin got breakglass notification',(await A('GET','/state'))[1].notes.some(n=>/darurat/i.test(n.t)));
 // patient flow notifications for Andi + cancel
-[s,j]=await NP('PATCH','/appointments/'+ap,{st:'CANCELLED'});ok('patient cancels own',s==200,j);
-[s,j]=await PS('PATCH','/appointments/'+ap,{st:'CANCELLED'});ok("patient can't cancel other's",s==403||s==409,j);
+// janji pertama (ap) sudah check-in kalau dt = hari ini, jadi uji pembatalan memakai janji baru besok
+// dengan dokter yang praktik setiap hari (jadwal dokter 1 diubah oleh uji master data di atas)
+[s,j]=await NP('POST','/appointments',{sv:4,dr:4,dt:d(1),jm:'08:00',hp:'0811111111'});ok('andi books another day',s==200&&j.st=='PENDING',j);const apc=j.id;
+[s,j]=await NP('PATCH','/appointments/'+apc,{st:'CANCELLED'});ok('patient cancels own',s==200,j);
+[s,j]=await PS('PATCH','/appointments/'+apc,{st:'CANCELLED'});ok("patient can't cancel other's",s==403||s==409,j);
+if(dt==d(0)){[s,j]=await NP('PATCH','/appointments/'+ap,{st:'CANCELLED'});ok('checked-in appointment cannot be cancelled',s==409,j);}
 // board + queue
 st=(await X('GET','/state'))[1];ok('public state no names',!/Walkin|Budi|Andi/.test(JSON.stringify(st)));
 

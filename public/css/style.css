@@ -152,14 +152,14 @@ header{background:var(--side);border-bottom:1px solid #ffffff14;backdrop-filter:
 /* mode panel: sidebar tetap di kiri, tanpa header publik */
 body.pm header,body.pm footer,body.pm .wa,body.pm .mcta{display:none}
 body.pm .portal{max-width:none;display:block;margin:0;padding:0 40px 56px 300px}
-body.pm .portal>.ptabs{position:fixed;left:0;top:0;bottom:0;width:260px;margin:0;border-radius:0;padding:18px 14px;display:flex;flex-direction:column;overflow-y:auto;box-shadow:none;border-right:1px solid #ffffff14;z-index:30}
+body.pm .portal>.ptabs{position:fixed;left:0;top:0;bottom:0;width:260px;height:100vh;height:100dvh;margin:0;border-radius:0;padding:18px 14px;display:flex;flex-direction:column;overflow-y:auto;box-shadow:none;border-right:1px solid #ffffff14;z-index:30}
 .pbrand{display:flex;align-items:center;gap:10px;padding:4px 6px 18px;margin-bottom:10px;border-bottom:1px solid #ffffff1a}
 .pbrand img{height:40px;background:#fff;border-radius:10px;padding:2px 6px}.pbrand b{display:block;color:#fff;font:800 17px var(--fd);letter-spacing:.02em}.pbrand small{color:#9aa6dd;font-size:12px}
 .pfoot{margin-top:auto;padding-top:14px;border-top:1px solid #ffffff1a;display:grid;gap:2px}.pfoot a{color:#b8c2ee;padding:10px 14px;border-radius:10px;font-weight:600;font-size:14px}.pfoot a:hover{background:var(--side2);color:#fff}
 .pbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;margin-bottom:22px;border-bottom:1px solid var(--line);color:var(--mute);font-size:14px;font-weight:600}
 .pbar .pill{background:var(--card);border:1px solid var(--line);padding:7px 14px;border-radius:99px;color:var(--ink);box-shadow:var(--sh)}
 body.pm .portal>h2{font-size:clamp(28px,3vw,38px)}
-@media(max-width:960px){body.pm .portal{padding:0 16px 40px}body.pm .portal>.ptabs{position:sticky;top:0;width:auto;margin:0 -16px 12px;flex-direction:row;padding:8px;overflow-x:auto;border-radius:0;z-index:30}.pbrand,.pfoot{display:none}.pbar{padding:6px 0 12px;margin-bottom:12px}.hero-wrap .hero{padding:44px 18px 24px}}
+@media(max-width:960px){body.pm .portal{padding:0 16px 40px}body.pm .portal>.ptabs{position:sticky;top:0;width:auto;height:auto;margin:0 -16px 12px;flex-direction:row;padding:8px;overflow-x:auto;border-radius:0;z-index:30}.pbrand,.pfoot{display:none}.pbar{padding:6px 0 12px;margin-bottom:12px}.hero-wrap .hero{padding:44px 18px 24px}}
 /* ===== v5: konsep "Denah Griya" ===== */
 :root{--fd:'Fraunces','Iowan Old Style',Georgia,serif;--side:#07103a;--side2:#101a52;--bg:#f6f8fc}
 h1,h2,h3{font-weight:500;letter-spacing:-.015em}
